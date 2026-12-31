@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>TakeCut</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="studio.js"></script>
+    <script defer src="review.js"></script>
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo"><i data-i="mark"></i>TakeCut<small id="appVersion">3.1.0</small></div>
+      <nav>
+        <button id="studio" class="tab active">
+          <i data-i="studio"></i>Studio</button
+        ><button id="history" class="tab"><i data-i="clock"></i>History</button>
+      </nav>
+      <div class="right">
+        <button id="online" class="pill">
+          <span class="led"></span><span id="mode">Local mode</span></button
+        ><button
+          id="settings"
+          title="Settings"
+          aria-label="Settings"
+          class="icon"
+        >
+          <i data-i="gear"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="home">
+        <div class="hero">
+          <canvas id="art" width="1150" height="240"></canvas>
+          <div>
+            <h1>Voiceover studio<span>.</span></h1>
+            <p>Match the recording to your script. Listen before you cut.</p>
+          </div>
+        </div>
+        <div class="layout">
+          <div class="column">
+            <section class="panel sources">
+              <div class="row sectiontitle">
+                <h2><i data-i="layers"></i>Source files</h2>
+                <label
+                  class="toggle small"
+                  title="Start after both files have been added"
+                  >Auto-start with script<input
+                    id="auto"
+                    type="checkbox" /><span></span
+                ></label>
+              </div>
+              <div class="dropwrap">
+                <div class="slot" id="audioSlot">
+                  <button
+                    id="audio"
+                    class="drop"
+                    aria-label="Choose Audacity project"
+                  >
+                    <div class="tile"><i data-i="wave"></i><b>+</b></div>
+                    <strong id="audioName">Voice recording</strong
+                    ><span id="audioSub"
+                      >Drop .aup3 or <em>browse</em></span
+                    ></button
+                  ><button
+                    class="remove icon"
+                    id="removeAudio"
+                    hidden
+                    title="Remove project"
+                    aria-label="Remove project"
+                  >
+                    <i data-i="x"></i>
+                  </button>
+                </div>
+                <div class="slot purple" id="scriptSlot">
+                  <button id="script" class="drop" aria-label="Choose script">
+                    <div class="tile"><i data-i="doc"></i><b>+</b></div>
+                    <strong id="scriptName"
+                      >Script <small>Optional</small></strong
+                    ><span id="scriptSub"
+                      >Drop .docx / .txt or <em>browse</em></span
+                    ></button
+                  ><button
+                    class="remove icon"
+                    id="removeScript"
+                    hidden
+                    title="Remove script"
+                    aria-label="Remove script"
+                  >
+                    <i data-i="x"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="hint">
+                <i data-i="info"></i
+                ><span id="help"
+                  >No script? Add just the project to clean by ear.</span
+                >
+              </div>
+            </section>
+            <section class="panel enginePanel">
+              <div class="row"><h2><i data-i="wave"></i>Recognition</h2><button id="engineSettings" class="text">Model settings</button></div>
+              <select id="recognizer" aria-label="Recognition model">
+                <option value="small">Whisper Small  ·  Offline</option>
+                <option value="tara">Accuracy+  ·  Whisper + Tara Hinglish</option>
+                <option value="large">Whisper Large v3  ·  Local model</option>
+                <option value="quick">Whisper Small  ·  Fast</option>
+              </select>
+              <p id="engineNote"></p>
+              <div class="speedStrip" role="group" aria-label="Recognition speed">
+                <button type="button" data-speed="fast" title="One decoding path. Check names and uncertain words.">Fast</button>
+                <button type="button" data-speed="balanced" title="Two decoding paths with speech batching">Balanced</button>
+                <button type="button" data-speed="precise" title="Original sequential recognition, up to five decoding paths">Precise</button>
+              </div>
+            </section>
+            <section class="panel outputs">
+              <div class="row sectiontitle">
+                <h2><i data-i="export"></i>Output</h2>
+                <span class="muted">One merged voice track</span>
+              </div>
+              <div class="formats">
+                <div
+                  class="format fixed"
+                  title="An Audacity project is always saved"
+                >
+                  <i data-i="check"></i>AUP3 <small>Project</small>
+                </div>
+                <label class="format"
+                  ><input type="checkbox" id="wav" /><i data-i="check"></i>WAV
+                  <small>Audio</small></label
+                >
+                <label class="format"
+                  ><input type="checkbox" id="report" /><i data-i="check"></i
+                  >CSV <small>Cut list</small></label
+                >
+                <label class="format"><input type="checkbox" id="captions"/><i data-i="check"></i>SRT</label>
+              </div>
+              <div class="folder row">
+                <i data-i="folder"></i
+                ><span id="folder">Same folder as project</span
+                ><button id="change" class="text">Change</button
+                ><button
+                  class="icon"
+                  id="resetFolder"
+                  title="Use project folder"
+                  aria-label="Use project folder"
+                  hidden
+                >
+                  <i data-i="x"></i>
+                </button>
+              </div>
+            </section>
+          </div>
+          <section class="panel controls">
+            <div class="row sectiontitle">
+              <h2><i data-i="adjust"></i>Edit controls</h2>
+              <button class="text" id="reset">
+                <i data-i="reset"></i>Reset
+              </button>
+            </div>
+            <label class="toggle option"
+              ><div>
+                <strong>Remove retakes</strong>
+                <p id="retakeHint">Prefer the last complete take</p>
+              </div>
+              <input id="retakes" type="checkbox" /><span></span
+            ></label>
+            <div class="gaps">
+              <div class="row">
+                <strong>Pause length</strong
+                ><output id="ms" for="gap">80 ms</output>
+              </div>
+              <div class="slider">
+                <progress id="level" max="320" value="0"></progress
+                ><input
+                  id="gap"
+                  aria-label="Target pause in milliseconds"
+                  type="range"
+                  min="80"
+                  max="400"
+                  step="10"
+                  value="80"
+                />
+              </div>
+              <div class="row presets">
+                <button data-gap="80">Tight</button
+                ><button data-gap="240">Balanced</button
+                ><button data-gap="400">Relaxed</button>
+              </div>
+            </div>
+            <label class="toggle option"
+              ><div>
+                <strong>Normalize volume</strong>
+                <p>Set the loudest peak to −1 dB</p>
+              </div>
+              <input id="normalize" type="checkbox" /><span></span
+            ></label>
+            <label class="toggle option"><div><strong>Review before export</strong><p>Hear takes and override cuts</p></div>
+              <input type="checkbox" id="review"/><span></span>
+            </label>
+            <div class="device">
+              <div class="row">
+                <strong><i data-i="chip"></i>Speech detection</strong
+                ><button
+                  class="icon"
+                  id="deviceInfo"
+                  title="View benchmark"
+                  aria-label="View benchmark"
+                >
+                  <i data-i="info"></i>
+                </button>
+              </div>
+              <div class="segment">
+                <button data-device="auto"><i data-i="bolt"></i>Auto</button
+                ><button data-device="gpu">GPU</button
+                ><button data-device="cpu">CPU</button>
+              </div>
+              <p id="deviceNote">Tests GPU and CPU on first use.</p>
+            </div>
+          </section>
+        </div>
+        <div class="actions row">
+          <div id="safety">
+            <i data-i="shield"></i
+            ><span>Your original project stays untouched.</span>
+          </div>
+          <div class="row">
+            <button class="secondary" id="cancelAuto" hidden>
+              Pause auto-start</button
+            ><button id="start" class="primary">
+              <i data-i="spark"></i><span id="startLabel">Clean voiceover</span
+              ><i data-i="arrow"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="takes" hidden>
+        <div class="takehead row"><div><div class="eyebrow">TRANSCRIPT REVIEW</div><h1>Choose your takes<span>.</span></h1><p id="takeInfo"></p></div>
+          <button id="exportChoice" class="primary">Export clean copy <i data-i="arrow"></i></button></div>
+        <div class="panel workbench">
+          <div class="row toolrow"><div class="segment" id="filters">
+            <button data-filter="all">All</button><button data-filter="review">Check</button><button data-filter="remove">Removed</button><button data-filter="keep">Kept</button>
+          </div><input id="find" placeholder="Search speech or script…" aria-label="Search transcript"><button id="resetTakes" class="text">Reset choices</button></div>
+          <div class="takebody"><div id="rows"></div>
+          <div class="inspector">
+            <div class="row"><span id="selectedTake"></span><span class="eyebrow" id="reason"></span></div>
+            <canvas id="scope" width="700" height="100"></canvas>
+            <div class="row"><button id="audition" class="secondary">Play take</button><button id="compare" class="text">Compare repeat</button></div>
+            <h4>Recognized speech</h4><div id="spoken"></div>
+            <h4>Script context</h4><div id="expected"></div>
+            <div id="alternate"><h4>Tara · second opinion</h4><div id="second"></div></div>
+            <div class="row"><button class="secondary" id="removeOne">Remove</button><button class="primary" id="keepOne">Keep</button></div>
+          </div></div>
+        </div>
+        <div class="row takefoot"><button id="abortTakes" class="text">Cancel edit</button><p>Space to listen · ↑ ↓ navigate · K keep · R remove</p></div>
+      </section>
+      <section id="busy" class="focused" hidden>
+        <div class="panel focusPanel">
+          <div class="eyebrow"><span class="led"></span>PROCESSING</div>
+          <h1 id="jobTitle">Cleaning your voiceover</h1>
+          <p id="jobFile"></p>
+          <canvas id="motion" width="1440" height="220"></canvas>
+          <div class="row">
+            <strong id="status" aria-live="polite"></strong
+            ><b id="percent">0%</b>
+          </div>
+          <progress id="progress" value="0" max="100"></progress>
+          <div class="row">
+            <p id="runtime"></p>
+            <p id="timer">00:00</p>
+          </div>
+          <button class="secondary" id="cancel">Cancel edit</button>
+        </div>
+      </section>
+      <section id="done" class="focused" hidden>
+        <div class="panel focusPanel">
+          <div class="eyebrow"><i data-i="check"></i>EXPORT COMPLETE</div>
+          <h1>Your edit is ready<span>.</span></h1>
+          <p id="filename"></p>
+          <div class="stats">
+            <div>
+              <p>Original</p>
+              <b id="before"></b>
+            </div>
+            <div>
+              <p>Cleaned</p>
+              <b id="after"></b>
+            </div>
+            <div>
+              <p>Takes removed</p>
+              <b id="cutCount"></b>
+            </div>
+            <div>
+              <p>Processing time</p>
+              <b id="elapsed"></b>
+            </div>
+          </div>
+          <div class="listen" id="listen">
+            <div class="row">
+              <div class="segment review">
+                <button id="listenClean" class="on">Clean edit</button
+                ><button id="listenRemoved">Removed takes</button>
+              </div>
+              <p id="length"></p>
+            </div>
+            <div class="player">
+              <button class="icon" id="play" aria-label="Play or pause">
+                <i data-i="play"></i></button
+              ><canvas id="peaks" width="1300" height="100"></canvas
+              ><span id="position">00:00</span>
+            </div>
+            <audio id="preview"></audio>
+          </div>
+          <p id="summary"></p>
+          <p id="notice"></p>
+          <div class="endbuttons">
+            <button class="text" id="new"><i data-i="plus"></i>New edit</button
+            ><button class="text" id="retry">
+              <i data-i="reset"></i>Edit again</button
+            ><button class="secondary" id="show">
+              <i data-i="folder"></i>Show in folder</button
+            ><button id="open" class="primary">
+              Open in Audacity<i data-i="external"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="recent" hidden>
+        <div class="hero row">
+          <div>
+            <h1>Edit history<span>.</span></h1>
+            <p>Recent exports on this PC</p>
+          </div>
+          <button class="secondary" id="clear">Clear history</button>
+        </div>
+        <div id="list"></div>
+      </section>
+    </main>
+    <dialog id="prefs">
+      <div class="row">
+        <h2>Studio settings</h2>
+        <button class="icon" id="close" aria-label="Close settings">
+          <i data-i="x"></i>
+        </button>
+      </div>
+      <label class="toggle option"
+        ><div>
+          <strong>Protect unscripted speech</strong>
+          <p>Keep uncertain phrases when no script is supplied.</p>
+        </div>
+        <input id="careful" type="checkbox" /><span></span
+      ></label>
+      <div class="prefbox">
+        <strong>Hinglish recognition</strong>
+        <p id="taraState">Whisper Small included</p>
+        <div class="row"><button class="text" id="installTara">Install Tara</button><button class="text" id="largeFolder">Large v3 folder</button></div>
+      </div>
+      <div class="prefbox batchBox">
+        <div class="row"><label for="batchSize"><strong>Chunks per batch</strong></label>
+          <select id="batchSize"><option value="0">Auto</option><option value="1">1</option><option value="2">2</option><option value="4">4 · CUDA</option><option value="8">8 · CUDA</option></select>
+        </div>
+        <p>Auto uses up to 2 on CPU or 4 on CUDA. Precise runs one at a time.</p>
+        <label class="toggle option"><div><strong>Reuse transcripts</strong><p>Encrypted on this PC for up to 7 days between cleanups. Matching audio skips recognition.</p></div><input id="reuse" type="checkbox"><span></span></label>
+        <button id="clearSpeechCache" class="text" type="button">Clear saved transcripts</button>
+      </div>
+      <label class="toggle option"><div><strong>Short repeats</strong><p>Trim clear word repeats at quiet boundaries.</p></div><input id="repeats" type="checkbox"><span></span></label>
+      <label class="toggle option"><div><strong>Reduce background noise</strong><p>Light attenuation for steady room noise.</p></div><input id="denoise" type="checkbox"><span></span></label>
+      <label class="toggle option"><div><strong>NVIDIA speech recognition</strong><p>CUDA runtime required. Falls back to CPU.</p></div><input id="cuda" type="checkbox"><span></span></label>
+      <div class="prefbox">
+        <strong><i data-i="chip"></i>Hardware</strong>
+        <p id="hardware"></p>
+        <p id="bench"></p>
+        <button id="retest" class="text">Retest on next Auto edit</button>
+      </div>
+      <label class="toggle option"
+        ><div>
+          <strong>Online review</strong>
+          <p>Optional second pass with Google Gemini</p>
+        </div>
+        <input id="enabled" type="checkbox" /><span></span
+      ></label>
+      <div id="cloudbox" hidden>
+        <p>
+          When retake removal is on, speech clips, transcripts and any script
+          are sent to Google. API charges may apply. Your key is encrypted for
+          this Windows account.
+        </p>
+        <input
+          class="field"
+          id="key"
+          type="password"
+          autocomplete="off"
+          placeholder="Gemini API key"
+          aria-label="Gemini API key"
+        /><input
+          id="model"
+          class="field"
+          aria-label="Gemini model"
+          placeholder="Gemini model ID"
+        />
+      </div>
+      <p id="prefError" role="alert"></p>
+      <div class="row">
+        <button class="text" id="forget">Remove saved key</button
+        ><button class="primary" id="save">Save settings</button>
+      </div>
+    </dialog>
+    <dialog id="confirm">
+      <h2>Clear edit history?</h2>
+      <p>Exported files will stay on your PC.</p>
+      <div class="endbuttons">
+        <button class="secondary" id="back">Keep history</button
+        ><button class="primary" id="yes">Clear history</button>
+      </div>
+    </dialog>
+    <div id="toast" role="alert" hidden></div>
+    <div id="overlay" hidden>Drop your project or script here</div>
+  </body>
+</html>

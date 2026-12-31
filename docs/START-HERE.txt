@@ -1,0 +1,17 @@
+TAKECUT 3.1.0  /  WINDOWS
+
+1. ZIP poora extract karo. TakeCut.exe kholo.
+2. AUP3 save karke Audacity band karo. Ya WAV, MP3, FLAC ya M4A select karo.
+3. DOCX ya TXT mein wahi lines rakho jo bolni hain. Script optional hai.
+4. Whisper Small offline ready hai. Balanced mode se shuru karo. Automatic
+   batching aur saved timings ke controls Model settings mein hain.
+5. Review before export ON rakho. Analyze takes dabao. Check aur Removed list
+   mein har doubtful take suno. Keep ya Remove choose karo.
+6. Export clean copy se naya AUP3 banta hai. WAV, SRT aur CSV optional hain.
+   Original ko kabhi overwrite nahi karta. Final joins Audacity mein check karo.
+
+Short repeats aur noise reduction Settings mein hain. Cross-talk, names, breaths
+aur speech ke saath overlap hone wali cough perfectly detect nahi hoti.
+AUP4 supported nahi hai. Audacity se WAV export karke use karo.
+
+See README.md for privacy, hardware options, settings and model information.

@@ -1,0 +1,14 @@
+{
+  "name": "takecut",
+  "productName": "TakeCut",
+  "version": "3.1.0",
+  "description": "Hindi and Hinglish voiceover cleanup for Audacity projects",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "build": "python scripts/build.py",
+    "start": "dist\\TakeCut\\TakeCut.exe",
+    "test": "python scripts/test.py",
+    "zip": "python scripts/build.py --zip"
+  }
+}

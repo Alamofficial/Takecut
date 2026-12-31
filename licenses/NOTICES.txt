@@ -1,0 +1,27 @@
+TakeCut local components
+
+Vosk API 0.3.45 and vosk-model-small-hi-0.22 from Alpha Cephei.
+https://alphacephei.com/vosk/models
+The model decoding settings for beam and active states were adjusted for local CPU use.
+See LICENSE-APACHE.txt for the Apache 2.0 license. FlatBuffers uses the same license.
+
+Silero VAD v6, https://github.com/snakers4/silero-vad
+See SILERO-LICENSE.txt.
+
+CPython, NumPy, ONNX Runtime, RapidFuzz and packaging
+See the license files in their folders and distribution metadata.
+
+Electron 45.8.2 is distributed with LICENSE and LICENSES.chromium.html at the top
+of the portable folder. The runtime bundles DirectML with the ONNX Runtime wheel.
+The build-only rcedit tool is downloaded into the build cache and stays there.
+
+TakeCut edits saved Audacity projects independently. Audacity is a separate application.
+
+TakeCut 3 recognition components
+Whisper (MIT) https://github.com/openai/whisper
+CTranslate2 conversion https://huggingface.co/Systran/faster-whisper-small
+faster-whisper https://github.com/SYSTRAN/faster-whisper
+CTranslate2 (MIT) https://github.com/OpenNMT/CTranslate2
+PyAV and FFmpeg https://pyav.org/ and https://ffmpeg.org/
+For included licenses see backend/voice and its distribution metadata.
+Tara is downloaded separately from https://huggingface.co/Trelis/tara upon request.

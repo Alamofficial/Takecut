@@ -1,0 +1,29 @@
+name: Build TakeCut for Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          architecture: x64
+      - name: Build portable app
+        run: python scripts/build.py
+      - name: Run synthetic audio checks
+        run: python scripts/test.py
+      - name: Archive and verify
+        run: python scripts/build.py --zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TakeCut-Windows-x64
+          path: dist/*.zip
+          compression-level: 0
+          if-no-files-found: error
+
