@@ -19,7 +19,7 @@ def job(config, tmp):
     from export import removed_preview, save
     from matching import decide, read_script, unscripted, vote
     from scan import scan
-    from assist import recognize, guard, review, tara_check, repeated, denoise, script_restarts, guided_edges, trim_end_clicks
+    from assist import recognize, guard, review, repeated, denoise, script_restarts, guided_edges, trim_end_clicks
 
     source = Path(config["audio"])
     script = read_script(Path(config["script"])) if config.get("script") else ""
@@ -46,7 +46,7 @@ def job(config, tmp):
     check(speak, "No voice found in this recording.")
     partial = {}
     mode = "Local"
-    engine=config.get('recognizer','small')
+    engine=config.get('recognizer','large')
     notice=''
     if retakes:
         status(
@@ -62,19 +62,15 @@ def job(config, tmp):
             # may hide false starts or invent an omitted word.
             hints=re.findall(r'\b[A-Z][a-zA-Z]{2,}(?:[ -][A-Z][a-zA-Z]{1,}){0,3}\b',script)
             config["hints"]=', '.join(dict.fromkeys(hints))[:220]
-        rows,notice=recognize(tmp,config,segments,span(29,55 if engine=='tara' else 63 if online else 79))
+        rows,notice=recognize(tmp,config,segments,span(29,63 if online else 79))
         if not any(rows):raise ValueError('No reliable words recognized. Try another speech engine or use pause-only mode.')
-        status(55 if engine=='tara' else 64 if online else 81, "Checking incomplete lines and later takes")
+        status(64 if online else 81, "Checking incomplete lines and later takes")
         if script:
             keep, ev = decide(script, rows, segments, z, match, p)
         else:
             keep, ev = unscripted(
                 rows, segments, z, match, p, config.get("careful", True)
             )
-        second={}
-        if engine=='tara':
-            status(56,'Loading Tara mixed-code review')
-            second=tara_check(tmp,config,segments,rows,keep,match,ev,span(56,63 if online else 79))
         if online:
             import online as cloud
 
@@ -90,7 +86,7 @@ def job(config, tmp):
                 config.get("model", "gemini-3.5-flash-lite"),
                 span(65, 82),
             )
-        entries=guard(segments,rows,keep,ev,script,p,match,second)
+        entries=guard(segments,rows,keep,ev,script,p,match)
         if script:
             script_restarts(script,segments,rows,keep,ev,match,p,z,entries)
         if config.get('review',False):

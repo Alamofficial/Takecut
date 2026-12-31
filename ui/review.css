@@ -44,8 +44,8 @@
 #selectedTake,.inspector h4,.inspector .eyebrow{font-size:11px;color:var(--sub);letter-spacing:1.2px;margin:0}
 .inspector .eyebrow{color:#ffce90}
 .inspector h4{text-transform:uppercase;margin-top:6px}
-#spoken,#expected,#second{font-size:15px;line-height:1.65;user-select:text;overflow-wrap:anywhere}
-#expected{color:#bbaafa}#second{color:#82c9ed}
+#spoken,#expected{font-size:15px;line-height:1.65;user-select:text;overflow-wrap:anywhere}
+#expected{color:#bbaafa}
 .inspector>.row:last-child{margin-top:auto;gap:10px}
 .inspector>.row:last-child button{flex:1}
 #removeOne{color:#ffaaa1}.takefoot{padding:15px}

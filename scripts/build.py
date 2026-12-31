@@ -120,6 +120,14 @@ def voice_engine():
         shutil.copyfile(f,dest/name)
 
 
+    spec=json.loads((root/"scripts/turbo.json").read_text("utf8"))
+    turbo=target/"turbo"
+    turbo.mkdir(exist_ok=True)
+    for name, sha in spec["files"].items():
+        url=f"https://huggingface.co/{spec['repo']}/resolve/{spec['revision']}/{name}?download=true"
+        shutil.copyfile(fetch("turbo-"+name,url,sha),turbo/name)
+
+
 def build():
     if (
         sys.platform != "win32"

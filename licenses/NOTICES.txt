@@ -24,4 +24,8 @@ faster-whisper https://github.com/SYSTRAN/faster-whisper
 CTranslate2 (MIT) https://github.com/OpenNMT/CTranslate2
 PyAV and FFmpeg https://pyav.org/ and https://ffmpeg.org/
 For included licenses see backend/voice and its distribution metadata.
-Tara is downloaded separately from https://huggingface.co/Trelis/tara upon request.
+
+Whisper Large v3 Turbo INT8, CTranslate2 conversion by Zoont
+https://huggingface.co/Zoont/faster-whisper-large-v3-turbo-int8-ct2
+Revision 846f74797293e5f605d509a6ab5395a1f2f2874e
+Whisper weights and code (MIT). See WHISPER-MIT.txt.

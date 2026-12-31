@@ -1,0 +1,11 @@
+{
+  "revision": "846f74797293e5f605d509a6ab5395a1f2f2874e",
+  "repo": "Zoont/faster-whisper-large-v3-turbo-int8-ct2",
+  "files": {
+    "config.json": "27ec8ecb8ba05f3ac81522a7a035bd5ab19a5b567640bf68ccec90ded4fc1726",
+    "model.bin": "7482f978f9493b93b3d0bf68a148a1a62ca02547e8ee981358ff8ef2de8a9418",
+    "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+    "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+    "vocabulary.json": "697ee5a65726e46b4d294d1a243d98e1878f5d81caba17891b1c5ebab7a912a9"
+  }
+}

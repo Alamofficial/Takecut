@@ -3,7 +3,6 @@ const call = (action, payload) => ipcRenderer.invoke("studio", action, payload);
 contextBridge.exposeInMainWorld("studio", {
   listenTake: i=>call("listenTake",i),
   decide: values=>call("decide",values),
-  install: ()=>call("install"),
   models: ()=>call("models"),
   state: () => call("state"),
   clearSpeechCache: () => call("clearSpeechCache"),

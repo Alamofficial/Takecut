@@ -33,29 +33,16 @@ def audio_input(source,tmp,progress):
     return analysis_track(np.memmap(tmp/'track.raw','<f4','r',shape=(n,channels)),info['rate'],tmp,progress)
 
 def recognize(tmp,config,segments,callback):
-    packet=dict(task='asr',recognizer=config.get('recognizer','small'),segments=segments,hints=config.get('hints',''),
+    packet=dict(task='asr',recognizer=config.get('recognizer','large'),segments=segments,hints=config.get('hints',''),
         cuda=config.get('cuda',False),speed=config.get('speed','balanced'),
         batchSize=config.get('batchSize',0),reuse=config.get('reuse',True))
     result=execute(tmp,packet,callback)
     return json.loads((tmp/'words.json').read_text('utf8')),result.get('notice','')
 
-def tara_check(tmp,config,segments,rows,keep,matches,ev,callback):
-    need=set()
-    for i,(a,b) in enumerate(segments):
-        j,dist=matches[i]
-        confidence=np.mean([w.get('conf',.7) for w in rows[i]]) if rows[i] else 0.
-        if (not keep[i] or confidence<.77 or (config.get('script') and len(ev[i])<2) or (j>i and dist<.39)):
-            need.add(i)
-            if j>i and dist<.41:need.add(int(j))
-            if i+1<len(rows):need.add(i+1)
-    if not need:return {}
-    execute(tmp,dict(checks=[[i,*segments[i]] for i in sorted(need)],cuda=config.get('cuda',False)),callback,'tara.py')
-    return {int(i):line for i,line in json.loads((tmp/'tara.json').read_text('utf8')).items()}
-
 def phonetic(text):
     return ''.join(sound(x) for x in text.split())
 
-def guard(segments,rows,keep,ev,script,prior,matches,second):
+def guard(segments,rows,keep,ev,script,prior,matches):
     # A weak transcript alone must never discard a take.
     raw=[(' '.join(w['word'] for w in r)).strip() for r in rows]
     norm=[phonetic(t) for t in raw]
@@ -73,12 +60,6 @@ def guard(segments,rows,keep,ev,script,prior,matches,second):
         acoustic=j>i and dist<.32
         pair=target if best>=81 else int(j) if acoustic else -1
         strong=best>=88 and len(text)>=7 and n>=2
-        disagreement=False
-        if i in second and pair in second and second[i] and second[pair]:
-            left=phonetic(second[i]);right=phonetic(second[pair])
-            agree=fuzz.ratio(left,right[:len(left)])
-            disagreement=(strong and agree<61) or (not strong and agree>88)
-            if agree>86 and acoustic and len(left)>=6:strong=True
         confidence=float(np.mean([w.get('conf',.7) for w in rows[i]])) if n else 0.
         uncertain=False
         later=pair>i and keep[pair] and len(rows[pair])>=max(1,n*.72)
@@ -91,7 +72,7 @@ def guard(segments,rows,keep,ev,script,prior,matches,second):
             keep[i]=False
         elif not keep[i] and n and not ((strong or acoustic) and later):
             keep[i]=True;uncertain=True
-        if disagreement or (n and confidence<.48 and not acoustic):
+        if (n and confidence<.48 and not acoustic):
             keep[i]=True;uncertain=True
         if not n and b-a>1.2:keep[i]=True;uncertain=True
         if not n and b-a<=1.2 and prior[i]<.56:keep[i]=False
@@ -103,7 +84,7 @@ def guard(segments,rows,keep,ev,script,prior,matches,second):
             else 'Possible noise' if not n else 'Check repeat' if strong and later else 'Script match' if hit else 'Speech')
         uncertain=uncertain or bool(strong and later and keep[i]) or not n or (bool(script) and not hit and n>2)
         entries.append(dict(i=i,a=round(a,3),b=round(b,3),keep=bool(keep[i]),review=bool(uncertain),
-            reason=reason,partner=int(pair),text=raw[i],expected=expected,second=second.get(i,''),matched=hit))
+            reason=reason,partner=int(pair),text=raw[i],expected=expected,matched=hit))
         if not keep[i]:entries[-1]['review']=True
     return entries
 

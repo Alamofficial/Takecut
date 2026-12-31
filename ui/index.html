@@ -108,10 +108,10 @@
             <section class="panel enginePanel">
               <div class="row"><h2><i data-i="wave"></i>Recognition</h2><button id="engineSettings" class="text">Model settings</button></div>
               <select id="recognizer" aria-label="Recognition model">
-                <option value="small">Whisper Small  ·  Offline</option>
-                <option value="tara">Accuracy+  ·  Whisper + Tara Hinglish</option>
-                <option value="large">Whisper Large v3  ·  Local model</option>
+                <option value="large">Whisper Large v3 Turbo INT8 · Offline</option>
+                <option value="small">Whisper Small · Offline</option>
                 <option value="quick">Whisper Small  ·  Fast</option>
+                <option value="custom">Custom CTranslate2 model</option>
               </select>
               <p id="engineNote"></p>
               <div class="speedStrip" role="group" aria-label="Recognition speed">
@@ -255,7 +255,6 @@
             <div class="row"><button id="audition" class="secondary">Play take</button><button id="compare" class="text">Compare repeat</button></div>
             <h4>Recognized speech</h4><div id="spoken"></div>
             <h4>Script context</h4><div id="expected"></div>
-            <div id="alternate"><h4>Tara · second opinion</h4><div id="second"></div></div>
             <div class="row"><button class="secondary" id="removeOne">Remove</button><button class="primary" id="keepOne">Keep</button></div>
           </div></div>
         </div>
@@ -359,8 +358,8 @@
       ></label>
       <div class="prefbox">
         <strong>Hinglish recognition</strong>
-        <p id="taraState">Whisper Small included</p>
-        <div class="row"><button class="text" id="installTara">Install Tara</button><button class="text" id="largeFolder">Large v3 folder</button></div>
+        <p id="modelStatus">Whisper Large v3 Turbo INT8 and Small are included.</p>
+        <button class="text" id="largeFolder">Open optional custom model folder</button>
       </div>
       <div class="prefbox batchBox">
         <div class="row"><label for="batchSize"><strong>Chunks per batch</strong></label>

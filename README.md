@@ -6,11 +6,11 @@ A local-first Windows x64 editor for Hindi and Hinglish narration. Compare nearb
 
 - Script matching now checks for a complete reading after multiple false starts. It also handles restarts that span several pauses and trims repeated sentence endings near quiet boundaries.
 - Fast and Balanced modes batch speech recognition. Precise keeps sequential decoding. Repeated edits can reuse encrypted word timings on the same Windows account.
-- The header displays the installed version. Recognition shows when local Whisper Large v3 files are present.
+- The updated Windows package includes Whisper Large v3 Turbo INT8 as the default for new installations. Whisper Small is also included for slower PCs.
 
 ## Get started
 
-Extract the complete Windows ZIP, then run TakeCut.exe. The portable app is unsigned. The GitHub source ZIP is for building, and has no model weights or runtime.
+Download the [Windows x64 ZIP](https://github.com/Alamofficial/Takecut/releases/latest) from Assets, extract it into a fresh folder, then run TakeCut.exe. Both Whisper models work offline without additional downloads. If you already have saved settings, select Whisper Large v3 Turbo INT8 under Recognition. The portable app is unsigned. The GitHub source ZIP is for building, and has no model weights or runtime.
 
 1. Save and close your Audacity 3 project. Drop the AUP3 or a standalone recording into Studio. Common inputs include WAV, MP3, FLAC, M4A and OGG. Use one narrator and no music where possible.
 2. Add the actual narration script as a DOCX or TXT, with spoken lines in order. Exclude directions and headings. Roman Hindi and Devanagari are supported. The script guides decisions and does not replace audio or invent missing words.
@@ -29,8 +29,8 @@ Reuse transcripts is enabled by default on Windows. TakeCut saves per-chunk word
 ## Recognition modes
 
 - **Whisper Small** is bundled and works offline. It supplies timestamped speech, assisted by a short list of possible names from the script. Fast uses a smaller search.
-- **Accuracy+** uses Whisper word timing and an optional second transcription for difficult takes from [Trelis Tara](https://huggingface.co/Trelis/tara) in mixed Hindi-English mode. It can flag conflicts for listening. Under Model settings choose Install Tara to download model files (about 3.09 GB) and a local inference runtime. This needs internet, 10 GB free and significant RAM. CPU inference may be slow. Close and reopen the app if setup was interrupted. No audio is sent to Tara's model host.
-- **Whisper Large v3** accepts an existing local CTranslate2 Whisper model. Choose Large v3 folder, then put model.bin, config.json, tokenizer.json, vocabulary and the required model metadata directly in that directory. It is not included.
+- **Whisper Large v3 Turbo INT8** is the default on a fresh install. The Windows ZIP includes all five model files. Older installations can keep a saved model preference.
+- **Custom CTranslate2 model** is optional. Model settings opens a separate folder for your own compatible model. The two bundled options load from the extracted app folder.
 - TinyASR is not used. The legacy Vosk engine is retained for compatibility with the v2 regression tests.
 - Speech detection can use DirectML, with an automatic CPU fallback. NVIDIA acceleration for recognition is separate and needs compatible CUDA libraries. CPU is the default. Room-noise reduction is conservative and optional. Avoid stacking multiple noise filters.
 
@@ -42,7 +42,7 @@ The app compares the script in order, the transcript, sound and nearby takes. It
 
 ## Privacy
 
-Local mode is the default. The optional online review in Settings sends speech clips, transcript and script to Google Gemini under your own API key. Do not enable it for private work unless permitted. Settings and export history are stored in Electron user data. Temporary voice data is removed on normal job completion. After a crash inspect the Windows temporary folder for leftover TakeCut directories. Optional models live under LocalAppData/TakeCut.
+Local mode is the default. The optional online review in Settings sends speech clips, transcript and script to Google Gemini under your own API key. Do not enable it for private work unless permitted. Settings and export history are stored in Electron user data. Temporary voice data is removed on normal job completion. After a crash inspect the Windows temporary folder for leftover TakeCut directories. Only custom models use LocalAppData/TakeCut/models/large-v3.
 
 ## Build from source
 
@@ -54,4 +54,4 @@ python scripts/test.py
 python scripts/build.py --zip
 ~~~
 
-Attach the built Windows ZIP to a release. Keep runtime binaries, model downloads, real recordings, credentials and local settings out of Git history. Review the licenses and notices for bundled dependencies and choose your own project license before publication. The public CI build and optional Tara setup have not been independently verified.
+Attach the built Windows ZIP to a release. Keep runtime binaries, model downloads, real recordings, credentials and local settings out of Git history. Review the licenses and notices for bundled dependencies and choose your own project license before publication. The public CI build has not been independently verified.

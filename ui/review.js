@@ -2,7 +2,6 @@
 let takes=[], decisions=[],focusTake=0,visible=[],filter="all",speaker,stream,revision=0;
 $("recognizer").onchange=async()=>{
   await change({recognizer:$("recognizer").value})
-  if(state.options.recognizer==="tara"&&!state.tara)settings()
 }
 on("engineSettings",settings)
 for(const b of all("[data-speed]"))b.onclick=()=>change({speed:b.dataset.speed})
@@ -11,15 +10,6 @@ on("clearSpeechCache",async()=>{
  $("clearSpeechCache").textContent=n?"Saved transcripts cleared":"No saved transcripts"
 })
 on("largeFolder",()=>request(api.models()))
-on("installTara",async()=>{
- $("installTara").disabled=true
- try{
-  state=await request(api.install())
-  if(state.tara)await change({recognizer:"tara"})
-  $("taraState").textContent=state.tara?"Tara installed. Select Accuracy+ in Studio.":"Download cancelled."
-  sync()
- }finally{$("installTara").disabled=false}
-})
 function showTakes(rows){
  cancelAnimationFrame(raf);view("takes")
  takes=rows;decisions=rows.map(t=>t.keep);$("find").value=""
@@ -34,7 +24,7 @@ function updateTotals(){
 function renderTakes(){
  updateTotals()
  const search=$("find").value.trim().toLowerCase()
- visible=takes.filter(t=>(filter==="all"||(filter==="review"&&t.review)||(filter==="remove"&&!decisions[t.i])||(filter==="keep"&&decisions[t.i]))&&[t.text,t.expected,t.second].join(" ").toLowerCase().includes(search))
+ visible=takes.filter(t=>(filter==="all"||(filter==="review"&&t.review)||(filter==="remove"&&!decisions[t.i])||(filter==="keep"&&decisions[t.i]))&&[t.text,t.expected].join(" ").toLowerCase().includes(search))
  all("[data-filter]").forEach(b=>b.classList.toggle("on",b.dataset.filter===filter))
  const box=$("rows");box.replaceChildren()
  for(const t of visible){
@@ -67,7 +57,6 @@ async function selectTake(index){
  $("selectedTake").textContent="TAKE "+(index+1)+"  ·  "+(t.b-t.a).toFixed(1)+"s"
  $("spoken").textContent=t.text||"No words recognized. Listen for a soft word or breath."
  $("expected").textContent=t.expected||"No reliable script anchor"
- $("second").textContent=t.second;$("alternate").hidden=!t.second
  $("reason").textContent=t.reason
  $("compare").hidden=t.partner<0
  $("compare").textContent="Hear take "+(t.partner+1)

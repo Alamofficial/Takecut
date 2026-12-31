@@ -3,7 +3,8 @@ TAKECUT 3.1.0  /  WINDOWS
 1. ZIP poora extract karo. TakeCut.exe kholo.
 2. AUP3 save karke Audacity band karo. Ya WAV, MP3, FLAC ya M4A select karo.
 3. DOCX ya TXT mein wahi lines rakho jo bolni hain. Script optional hai.
-4. Whisper Small offline ready hai. Balanced mode se shuru karo. Automatic
+4. Whisper Large v3 Turbo INT8 default hai. Alag download nahi chahiye.
+   Slow PC par Whisper Small bhi included hai. Balanced mode aur automatic
    batching aur saved timings ke controls Model settings mein hain.
 5. Review before export ON rakho. Analyze takes dabao. Check aur Removed list
    mein har doubtful take suno. Keep ya Remove choose karo.

@@ -72,19 +72,15 @@ function showRecognizer() {
     b.setAttribute("aria-pressed",String(b.dataset.speed===opt.speed));
     b.disabled=!opt.retakes;
   }
-  const label = state.localWhisper;
-  $("recognizer").querySelector('option[value="large"]').textContent = label ? label + " · Offline" : "Whisper Large v3 · Local model";
   $("recognizer").value=opt.recognizer;
-  $("engineNote").textContent=({small:"Word timing and script alignment · ready offline",quick:"Single-pass decoding · faster, less context",large:label ? "Local files detected · word timing and script alignment" : "Check model files in Settings → Large v3 folder",tara:state.tara?"Tara checks uncertain takes against your script":"Install Tara in Model settings first"})[opt.recognizer];
+  $("engineNote").textContent=({
+    large:state.turboReady ? "Included · ready offline · word timing and script alignment" : "Turbo files missing. Extract the complete Windows ZIP or choose Small.",
+    small:"Included · lower memory use · word timing and script alignment",
+    quick:"Single-pass decoding · faster, less context",
+    custom:"Use Model settings to open your custom CTranslate2 folder."
+  })[opt.recognizer];
+  $("modelStatus").textContent=state.turboReady ? "Whisper Large v3 Turbo INT8 and Small are ready offline. No model download needed." : "Turbo files missing. Extract the complete Windows ZIP.";
 }
-window.addEventListener("focus", async () => {
-  if (!state || editing) return;
-  const latestInfo = await request(api.state());
-  if (!editing && state.localWhisper !== latestInfo.localWhisper) {
-    state.localWhisper = latestInfo.localWhisper;
-    showRecognizer();
-  }
-});
 function sync() {
   const opt = state.options;
   showRecognizer();
@@ -158,7 +154,7 @@ function redraw() {
       : audio
         ? "No script selected. Repeats will be matched by sound and words."
         : "No script? Add just the project to detect repeats by sound.";
-  $("startLabel").textContent = ret && state.options.recognizer==="tara"&&!state.tara?"Set up Accuracy+":ret && state.options.review ? "Analyze takes" : ret
+  $("startLabel").textContent = ret && state.options.review ? "Analyze takes" : ret
     ? audio && !script
       ? "Clean without script"
       : "Clean voiceover"
@@ -297,7 +293,6 @@ function settings() {
   $("reuse").checked=state.options.reuse;
   $("clearSpeechCache").textContent="Clear saved transcripts";
   for(const k of ["denoise","cuda","repeats"])$(k).checked=state.options[k];
-  $("taraState").textContent=state.tara?"Tara installed · select Accuracy+ in Studio":"Optional 3.09 GB model plus local runtime";
   $("cloudbox").hidden = !$("enabled").checked;
   $("forget").hidden = !state.hasKey;
   $("hardware").textContent = state.hardware + (state.options.cuda?" · CUDA requested":" · CPU recognition");
@@ -350,7 +345,6 @@ function setRuntime() {
 async function start() {
   if (editing || !state) return;
   pauseAuto();
-  if(state.options.retakes&&state.options.recognizer==="tara"&&!state.tara){settings();return;}
   if (!files.audio) {
     await choose("audio");
     return;
@@ -403,7 +397,6 @@ on("cancel", async () => {
   stopping();
 });
 api.listen(async (msg) => {
-  if(msg.setup){$("taraState").textContent=msg.setup;return}
   if(msg.review){showTakes(msg.review);return}
   if (msg.stopping) stopping();
   if (msg.progress !== undefined) {

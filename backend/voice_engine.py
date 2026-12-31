@@ -28,10 +28,17 @@ def recognize(cfg):
     sys.path.insert(0, str(root))
     from speech_batches import run
     x=np.memmap('analysis.raw',dtype='<f4',mode='r')
-    path=root/'voice'/'small'
-    if cfg['recognizer']=='large':
+    kind=cfg.get('recognizer','large')
+    if kind=='custom':
         path=Path(os.environ['LOCALAPPDATA'])/'TakeCut'/'models'/'large-v3'
-        if not (path/'model.bin').is_file():raise ValueError('Install a CTranslate2 Whisper large-v3 model in the folder shown in Settings.')
+        if not (path/'model.bin').is_file():
+            raise ValueError('Choose the bundled Whisper Large v3 Turbo or add a CTranslate2 model in the custom folder.')
+    elif kind in ('small','quick'):
+        path=root/'voice'/'small'
+    else:
+        path=root/'voice'/'turbo'
+        if not all((path/n).is_file() for n in ('model.bin','config.json','tokenizer.json','preprocessor_config.json','vocabulary.json')):
+            raise ValueError('Missing Turbo files. Extract the complete Windows ZIP or choose Whisper Small.')
     cpu=max(1,min(6,(os.cpu_count() or 4)//2))
     def load(device):
         from faster_whisper import WhisperModel

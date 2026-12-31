@@ -22,7 +22,7 @@ const makeId = () => crypto.randomUUID();
 const defaults = {
   gap: 150,
   speed:"balanced", batchSize:0, reuse:true,
-  recognizer:"small", review:true, repeats:true, denoise:false, captions:true, cuda:false,
+  recognizer:"large", review:true, repeats:true, denoise:false, captions:true, cuda:false,
   device: "auto",
   wav: true,
   report: false,
@@ -35,7 +35,6 @@ const defaults = {
   model: "gemini-3.5-flash-lite",
 };
 const chosen = new Map();
-let installing=false;
 let win,
   cfg,
   dataPath,
@@ -63,7 +62,7 @@ function update(input) {
     } else if(key==="batchSize"){
       if([0,1,2,4,8].includes(val))cfg.options.batchSize=val;
     } else if (key === "recognizer"){
-      if(["small","large","tara","quick"].includes(val))cfg.options.recognizer=val;
+      if(["small","large","custom","quick"].includes(val))cfg.options.recognizer=val;
     } else if (key === "gap")
       cfg.options.gap = Math.max(80, Math.min(400, Number(val) || 80));
     else if (key === "device") {
@@ -104,24 +103,17 @@ function persist() {
   fs.writeFileSync(dataPath + ".tmp", JSON.stringify({ ...cfg, hardware }));
   fs.renameSync(dataPath + ".tmp", dataPath);
 }
-function localWhisperStatus() {
-  const dir = path.join(process.env.LOCALAPPDATA, "TakeCut", "models", "large-v3");
+function turboReady() {
   try {
-    const bytes = fs.statSync(path.join(dir, "model.bin")).size;
-    const config = JSON.parse(fs.readFileSync(path.join(dir, "preprocessor_config.json"), "utf8"));
-    if (!bytes || config.feature_size !== 128) return null;
-    for (const file of ["config.json", "tokenizer.json"]) {
-      if (!fs.statSync(path.join(dir, file)).size) return null;
-    }
-    return bytes === 814054531 ? "Whisper Large v3 Turbo INT8" : "Whisper Large v3";
-  } catch {
-    return null;
-  }
+    const folder = path.join(backend, "voice", "turbo");
+    const files = { "model.bin":814054531, "tokenizer.json":2710337,
+      "config.json":2487, "preprocessor_config.json":340, "vocabulary.json":1119981 };
+    return Object.entries(files).every(([file,size]) => fs.statSync(path.join(folder,file)).size===size);
+  } catch { return false; }
 }
 function info() {
   return {
-    localWhisper: localWhisperStatus(),
-    tara:fs.existsSync(path.join(process.env.LOCALAPPDATA,"TakeCut","tara","ready")),
+    turboReady: turboReady(),
     options: cfg.options,
     history: cfg.history,
     hardware,
@@ -162,7 +154,6 @@ function send(msg) {
 }
 function worker(data) {
   if (active) throw Error("An edit is already running.");
-  if (cfg.options.retakes && cfg.options.recognizer==="tara"&&!info().tara)throw Error("Install Tara in Settings first, or select Whisper Small.");
   const audio = chosen.get(data.audio),
     script = chosen.get(data.script);
   if (audio?.kind !== "audio" || (data.script && script?.kind !== "script"))
@@ -303,21 +294,6 @@ async function dispatch(action, data) {
       fs.writeFileSync(dest+".tmp",JSON.stringify(data));fs.renameSync(dest+".tmp",dest)
       active.rows=null
       return true
-    }
-    case "install":{
-      if(active||installing)throw Error("Finish the current operation first.")
-      const confirm=await dialog.showMessageBox(win,{type:"question",buttons:["Cancel","Download Tara"],defaultId:0,cancelId:0,message:"Install the optional Hinglish model?",detail:"Downloads Tara (3.09 GB) from Hugging Face and Python packages from PyPI. Keep 10 GB free. Audio stays local. Model inference may be slow on CPU."})
-      if(confirm.response!==1)return info()
-      installing=true
-      try{
-        await new Promise((resolve,reject)=>{
-          const proc=spawn(path.join(backend,"voice","python.exe"),["-B","-X","utf8","-u",path.join(backend,"install_tara.py")],{windowsHide:true,stdio:["ignore","pipe","ignore"]})
-          let last=""
-          createInterface({input:proc.stdout}).on("line",line=>{last=line;send({setup:line})})
-          proc.on("error",reject);proc.on("close",code=>code?reject(Error(last||"Install failed.")):resolve())
-        })
-      }finally{installing=false}
-      return info()
     }
     case "models":{
       const dir=path.join(process.env.LOCALAPPDATA,"TakeCut","models","large-v3")
