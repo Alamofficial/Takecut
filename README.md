@@ -10,7 +10,19 @@ A local-first Windows x64 editor for Hindi and Hinglish narration. Compare nearb
 
 ## Get started
 
-Download the [Windows x64 ZIP](https://github.com/Alamofficial/Takecut/releases/latest) from Assets, extract it into a fresh folder, then run TakeCut.exe. Both Whisper models work offline without additional downloads. If you already have saved settings, select Whisper Large v3 Turbo INT8 under Recognition. The portable app is unsigned. The GitHub source ZIP is for building, and has no model weights or runtime.
+### [Download TakeCut Setup for Windows x64](https://github.com/Alamofficial/Takecut/releases/download/v3.1.0/TakeCut-3.1.0-Setup-x64.exe)
+
+1. Run **TakeCut-3.1.0-Setup-x64.exe** on Windows 10 or 11. Close any open TakeCut session first.
+2. Leave both shortcut options checked and select **Install**. Setup installs for your Windows account. Both Whisper models are included.
+3. Choose **Launch TakeCut**, or use the Desktop or Start menu shortcut.
+
+**Uninstall** from Windows Settings → Apps → Installed apps (Apps & features on Windows 10) → TakeCut → Uninstall. Setup removes the installed app, its bundled models and shortcuts. Recordings, exports, settings, custom models and the local transcript cache stay on the PC. You can clear cached transcripts in Model settings before uninstalling.
+
+**Portable edition** is optional. To run without installation, extract the entire [Windows ZIP](https://github.com/Alamofficial/Takecut/releases/download/v3.1.0/TakeCut-3.1.0-Windows-x64.zip) to a separate folder. Portable copies do not register in Windows Settings. Install only one edition for normal use.
+
+The Windows downloads are unsigned. For verification compare the SHA-256 in the [release notes](https://github.com/Alamofficial/Takecut/releases/latest) with the downloaded file. GitHub source archives contain build files and code, without the runtime and model weights.
+
+## First edit
 
 1. Save and close your Audacity 3 project. Drop the AUP3 or a standalone recording into Studio. Common inputs include WAV, MP3, FLAC, M4A and OGG. Use one narrator and no music where possible.
 2. Add the actual narration script as a DOCX or TXT, with spoken lines in order. Exclude directions and headings. Roman Hindi and Devanagari are supported. The script guides decisions and does not replace audio or invent missing words.
@@ -52,6 +64,7 @@ On Windows x64 install Python 3.14 with pip and the .NET Framework compiler. Run
 python scripts/build.py
 python scripts/test.py
 python scripts/build.py --zip
+iscc scripts/TakeCut.iss
 ~~~
 
-Attach the built Windows ZIP to a release. Keep runtime binaries, model downloads, real recordings, credentials and local settings out of Git history. Review the licenses and notices for bundled dependencies and choose your own project license before publication. The public CI build has not been independently verified.
+Use Inno Setup 6.7.4 for the installer step. Attach the Setup EXE and optional portable ZIP from dist to a release. Keep runtime binaries, model downloads, real recordings, credentials and local settings out of Git history. Review the licenses and notices for bundled dependencies and choose your own project license before publication. The public CI build has not been independently verified.

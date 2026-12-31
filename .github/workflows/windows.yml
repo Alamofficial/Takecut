@@ -20,10 +20,26 @@ jobs:
         run: python scripts/test.py
       - name: Archive and verify
         run: python scripts/build.py --zip
+      - name: Build per-user Windows installer
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "innosetup-6.7.4.exe"
+          $tools = Join-Path $env:RUNNER_TEMP "takecut-inno"
+          Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe" -OutFile $installer
+          if ((Get-FileHash -LiteralPath $installer).Hash -ne "A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C") {
+            throw "Compiler package checksum mismatch"
+          }
+          $p = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER','/PORTABLE=1',('/DIR="' + $tools + '"')) -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode) { throw "Compiler extraction failed" }
+          & "$tools\ISCC.exe" /Q "scripts\TakeCut.iss"
+          if ($LASTEXITCODE) { throw "Installer compilation failed" }
+          Get-FileHash dist/*.exe,dist/*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: TakeCut-Windows-x64
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*-Setup-x64.exe
           compression-level: 0
           if-no-files-found: error
 

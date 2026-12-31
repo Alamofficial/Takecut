@@ -1,6 +1,7 @@
 TAKECUT 3.1.0  /  WINDOWS
 
-1. ZIP poora extract karo. TakeCut.exe kholo.
+1. Setup se install kiya hai to Desktop ya Start menu se TakeCut kholo.
+   Portable ZIP use kar rahe ho to pehle poora folder extract karo.
 2. AUP3 save karke Audacity band karo. Ya WAV, MP3, FLAC ya M4A select karo.
 3. DOCX ya TXT mein wahi lines rakho jo bolni hain. Script optional hai.
 4. Whisper Large v3 Turbo INT8 default hai. Alag download nahi chahiye.
@@ -15,4 +16,6 @@ Short repeats aur noise reduction Settings mein hain. Cross-talk, names, breaths
 aur speech ke saath overlap hone wali cough perfectly detect nahi hoti.
 AUP4 supported nahi hai. Audacity se WAV export karke use karo.
 
+Setup edition uninstall karne ke liye Windows Settings > Apps > Installed apps
+mein TakeCut ke saamne Uninstall chuno. Aapki recordings aur exports safe hain.
 See README.md for privacy, hardware options, settings and model information.
